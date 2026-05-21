@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Rewards - Programa de Recompensas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f9f9f9;
+        }
+        /* Custom animations */
+        @keyframes pulse-green {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); box-shadow: 0 0 15px rgba(34, 197, 94, 0.5); }
+        }
+        .pulse-btn {
+            animation: pulse-green 2s infinite;
+        }
+        @keyframes float-up {
+            0% { transform: translateY(20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .animate-float {
+            animation: float-up 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-neutral-800 antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-50 bg-white border-b border-neutral-200 shadow-sm py-3 px-4">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <!-- YouTube Icon -->
+                <svg class="w-8 h-8 text-[#FF0000]" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.517 3.545 12 3.545 12 3.545s-7.517 0-9.388.508a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.871.508 9.388.508 9.388.508s7.517 0 9.388-.508a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                </svg>
+                <div>
+                    <h1 class="font-black text-lg tracking-tight leading-none">YouTube</h1>
+                    <span class="text-[10px] uppercase font-bold tracking-widest text-neutral-500">Rewards</span>
+                </div>
+            </div>
+            
+            <!-- Dynamic Balance Badge -->
+            <div id="balance-badge" class="bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1 flex items-center gap-1.5 transition-all duration-300">
+                <span class="text-xs font-semibold text-emerald-600">Saldo:</span>
+                <span id="global-balance" class="text-sm font-black text-emerald-700">$ 33.91</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dynamic Content Area -->
+    <main class="flex-grow py-6 px-4 max-w-md mx-auto w-full">
+        
+        <!-- STEP 1: AGE VERIFICATION -->
+        <div id="step-1" class="step-container space-y-6">
+            <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-md text-center space-y-4">
+                <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <!-- User Icon with lock -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold tracking-tight">Verificação de Idade</h2>
+                <p class="text-neutral-500 text-sm leading-relaxed">
+                    Confirme que tem pelo menos 18 anos para participar e estar qualificado para o programa de recompensas do YouTube.
+                </p>
+                
+                <div class="space-y-3 pt-2">
+                    <button onclick="goToStep(2)" class="w-full bg-[#FF0000] hover:bg-[#CC0000] text-white font-bold py-4 px-6 rounded-xl transition duration-200 active:scale-95 shadow-lg shadow-red-200">
+                        Sim, tenho 18 anos ou mais
+                    </button>
+                    <button onclick="showUnderageError()" class="w-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 font-medium py-3 px-6 rounded-xl transition duration-200">
+                        Não, tenho menos de 18 anos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Error Modal Background/UI simulated if underage clicked -->
+            <div id="underage-warning" class="hidden bg-amber-50 border border-amber-200 p-4 rounded-xl text-amber-800 text-xs text-center">
+                Desculpe, você precisa ter 18 anos ou mais para se qualificar para este programa.
+            </div>
+
+            <!-- Online Indicator -->
+            <div class="flex items-center justify-center gap-2 text-neutral-500 text-sm">
+                <span class="relative flex h-3.5 w-3.5">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+                </span>
+                <span class="font-medium text-neutral-600"><span id="online-counter">1,861</span> pessoas online agora</span>
+            </div>
+        </div>
+
+        <!-- STEP 2: WELCOME BANNER -->
+        <div id="step-2" class="step-container hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-md text-center space-y-6 animate-float">
+                <div class="text-6xl animate-bounce">🎁</div>
+                <div class="space-y-2">
+                    <h2 class="text-2xl font-black text-neutral-800">Parabéns!</h2>
+                    <p class="text-emerald-600 font-bold text-sm bg-emerald-50 py-1.5 px-3 rounded-full inline-block">
+                        Você foi selecionado!
+                    </p>
+                </div>
+                
+                <div class="border-y border-neutral-100 py-4 my-2">
+                    <p class="text-neutral-500 text-xs uppercase tracking-wider font-semibold">Seu saldo atual</p>
+                    <p class="text-4xl font-black text-neutral-800 mt-1">$33.91</p>
+                    <p class="text-xs text-emerald-600 font-medium mt-1">Faça mais 5 avaliações e retire!</p>
+                </div>
+
+                <button onclick="goToStep(3)" class="w-full pulse-btn bg-[#FF0000] hover:bg-[#CC0000] text-white font-bold py-4 px-6 rounded-xl transition duration-200 shadow-lg shadow-red-200 text-lg flex items-center justify-center gap-2">
+                    Começar agora
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- EVALUATION STEP TEMPLATE (Used dynamically for Steps 3, 4, 5, 6, 7) -->
+        <div id="eval-step" class="step-container hidden space-y-6">
+            
+            <!-- Reward pop-up inside flow -->
+            <div id="reward-banner" class="hidden bg-emerald-500 text-white rounded-2xl p-4 shadow-lg flex items-center gap-4 animate-float">
+                <div class="bg-white text-emerald-600 rounded-full w-12 h-12 flex items-center justify-center text-2xl shadow-inner font-bold">
+                    💰
+                </div>
+                <div>
+                    <h4 class="font-extrabold text-lg">+$45.00</h4>
+                    <p class="text-emerald-100 text-xs font-medium">Adicionado ao seu saldo com sucesso!</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-neutral-200 shadow-md overflow-hidden animate-float">
+                <!-- Video Thumbnail Simulation Card -->
+                <div class="relative bg-neutral-900 aspect-video w-full group overflow-hidden">
+                    <!-- Thumbnail Mock (CSS styled mock layout for YT) -->
+                    <div id="video-thumbnail-bg" class="absolute inset-0 bg-cover bg-center opacity-80 transition duration-300"></div>
+                    
+                    <!-- YT Play Button Overlay -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-14 h-10 bg-[#FF0000] hover:bg-red-700 rounded-xl flex items-center justify-center text-white cursor-pointer shadow-lg transition duration-200">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Video Duration -->
+                    <div class="absolute bottom-2 right-2 bg-black/80 px-1.5 py-0.5 rounded text-[10px] text-white font-bold tracking-wider" id="video-duration">
+                        20:16
+                    </div>
+                </div>
+
+                <!-- Video Meta Info -->
+                <div class="p-4 border-b border-neutral-100">
+                    <h3 id="video-title" class="font-bold text-neutral-800 text-base leading-snug">
+                        Pasé 7 días en solitario
+                    </h3>
+                    <p id="video-stats" class="text-neutral-500 text-xs mt-1">
+                        188 millones de visitas · hace 10 meses
+                    </p>
+                </div>
+
+                <!-- Interactive Question & Emoji buttons -->
+                <div class="p-5 space-y-4">
+                    <p id="evaluation-question" class="text-sm font-bold text-neutral-700 text-center">
+                        Qual é a sua reação quando você vê a capa deste vídeo?
+                    </p>
+                    
+                    <span class="block text-center text-xs text-neutral-400 font-semibold tracking-wider uppercase">
+                        Selecione a opção abaixo ⬇️
+                    </span>
+
+                    <!-- Emoji reactions list (Changes based on step) -->
+                    <div id="reaction-options-emojis" class="grid grid-cols-3 gap-3 pt-1">
+                        <button onclick="submitEvaluation('angry')" class="bg-neutral-50 hover:bg-red-50 hover:border-red-300 border border-neutral-200 rounded-xl py-4 text-3xl transition duration-150 active:scale-95 shadow-sm flex flex-col items-center gap-1">
+                            <span>😡</span>
+                        </button>
+                        <button onclick="submitEvaluation('frown')" class="bg-neutral-50 hover:bg-orange-50 hover:border-orange-300 border border-neutral-200 rounded-xl py-4 text-3xl transition duration-150 active:scale-95 shadow-sm flex flex-col items-center gap-1">
+                            <span>😠</span>
+                        </button>
+                        <button onclick="submitEvaluation('annoyed')" class="bg-neutral-50 hover:bg-amber-50 hover:border-amber-300 border border-neutral-200 rounded-xl py-4 text-3xl transition duration-150 active:scale-95 shadow-sm flex flex-col items-center gap-1">
+                            <span>😤</span>
+                        </button>
+                    </div>
+
+                    <!-- Yes / No Options list (Used in Steps 6, 7) -->
+                    <div id="reaction-options-yesno" class="hidden grid grid-cols-2 gap-3 pt-1">
+                        <button onclick="submitEvaluation('yes')" class="bg-neutral-50 hover:bg-emerald-50 hover:border-emerald-300 border border-neutral-200 rounded-xl py-4 px-4 font-bold text-neutral-700 transition duration-150 active:scale-95 shadow-sm flex items-center justify-center gap-2">
+                            <span class="text-2xl">👍</span> Sim
+                        </button>
+                        <button onclick="submitEvaluation('no')" class="bg-neutral-50 hover:bg-rose-50 hover:border-rose-300 border border-neutral-200 rounded-xl py-4 px-4 font-bold text-neutral-700 transition duration-150 active:scale-95 shadow-sm flex items-center justify-center gap-2">
+                            <span class="text-2xl">👎</span> Não
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Progression Steps Indicator -->
+            <div class="flex justify-between items-center text-xs text-neutral-400 px-1">
+                <span>Progresso das avaliações:</span>
+                <span class="font-bold text-neutral-600" id="progress-text">1 de 5</span>
+            </div>
+            <div class="w-full bg-neutral-200 rounded-full h-2">
+                <div id="progress-bar-fill" class="bg-[#FF0000] h-2 rounded-full transition-all duration-300" style="width: 20%"></div>
+            </div>
+        </div>
+
+        <!-- STEP 8: COMPLETION -->
+        <div id="step-8" class="step-container hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 border border-neutral-200 shadow-md text-center space-y-6 animate-float">
+                <div class="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-2 text-4xl">
+                    🎉
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-2xl font-black text-neutral-800">Parabéns!</h2>
+                    <p class="text-neutral-500 text-sm">
+                        Todas as avaliações foram concluídas com sucesso.
+                    </p>
+                </div>
+                
+                <div class="border-y border-neutral-100 py-4 my-2">
+                    <p class="text-neutral-500 text-xs uppercase tracking-wider font-semibold">Saldo total disponível</p>
+                    <p class="text-4xl font-black text-emerald-600 mt-1">$213.91</p>
+                    <p class="text-xs text-neutral-500 mt-2 max-w-xs mx-auto">
+                        Para registrar sua conta e retirar seus fundos imediatamente, assista ao nosso curto vídeo explicativo de 4 minutos.
+                    </p>
+                </div>
+
+                <button onclick="goToFinalStep()" class="w-full pulse-btn bg-[#FF0000] hover:bg-[#CC0000] text-white font-bold py-4 px-6 rounded-xl transition duration-200 shadow-lg shadow-red-200 text-lg flex items-center justify-center gap-2">
+                    Ver o vídeo
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 fill-current" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- FINAL STEP: VSL + COMMENTS -->
+        <div id="final-step" class="step-container hidden space-y-6">
+            
+            <!-- Instructions and Alert -->
+            <div class="bg-white rounded-2xl p-5 border border-neutral-200 shadow-md space-y-4 animate-float">
+                <div class="text-center space-y-1">
+                    <h2 class="text-lg font-bold text-neutral-800">Liberação de Saldo</h2>
+                    <p class="text-xs text-neutral-500">
+                        Assista este vídeo até o final e veja como liberar o seu saldo 👇
+                    </p>
+                </div>
+
+                <!-- Custom Sound Notice -->
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center gap-3 text-blue-800 text-xs">
+                    <span class="text-lg">🔊</span>
+                    <span class="font-medium">Certifique-se de que o seu som está ligado para entender o passo a passo.</span>
+                </div>
+
+                <!-- Simulated Video Player -->
+                <div class="relative bg-neutral-900 aspect-video rounded-xl overflow-hidden group shadow-inner">
+                    <!-- VSL Integrated via Vturb -->
+                    <vturb-smartplayer id="vid-6a0f3abeecde7542dc633dab" style="display: block; margin: 0 auto; width: 100%; "></vturb-smartplayer>
+                    <script type="text/javascript"> 
+                        var s=document.createElement("script"); 
+                        s.src="https://scripts.converteai.net/f4b92f61-bcc7-4afc-bd59-a9bc46c049c8/players/6a0f3abeecde7542dc633dab/v4/player.js", s.async=!0,document.head.appendChild(s); 
+                    </script>
+                </div>
+            </div>
+
+            <!-- FACEBOOK STYLE COMMENTS -->
+            <div class="bg-white rounded-2xl p-5 border border-neutral-200 shadow-md space-y-5 animate-float">
+                <!-- Facebook Header Header -->
+                <div class="flex items-center justify-between border-b border-neutral-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <!-- Facebook Logo SVG -->
+                        <svg class="w-6 h-6 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                        </svg>
+                        <span class="font-bold text-neutral-800 text-sm">Facebook Comentários</span>
+                    </div>
+                    <span class="text-xs text-neutral-500 font-medium">11 de 22 comentários</span>
+                </div>
+
+                <!-- Comment List container -->
+                <div id="comments-container" class="space-y-4 max-h-[400px] overflow-y-auto pr-1">
+                    
+                    <!-- Comment 1: Carlos Mucavel -->
+                    <div class="flex gap-2.5 text-xs">
+                        <div class="w-8 h-8 rounded-full bg-neutral-200 flex-shrink-0 flex items-center justify-center font-bold text-neutral-600 border border-neutral-300">
+                            CM
+                        </div>
+                        <div class="flex-grow space-y-1">
+                            <div class="bg-neutral-100 rounded-2xl p-2.5">
+                                <span class="font-bold text-neutral-900 block mb-0.5 hover:underline cursor-pointer">Carlos Mucavel</span>
+                                <p class="text-neutral-700">Obrigado, consegui sacar os 213 dólares 🙏 agora estou a fazer mais avaliações para ganhar mais.</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-[11px] text-neutral-500 px-2">
+                                <button class="hover:underline font-semibold text-neutral-700">Curtir</button>
+                                <span>·</span>
+                                <button class="hover:underline">Responder</button>
+                                <span>·</span>
+                                <span class="text-neutral-400">4 min</span>
+                                <div class="ml-auto flex items-center gap-1 text-neutral-600 bg-white shadow-sm border border-neutral-100 rounded-full px-1.5 py-0.5">
+                                    <span>👍</span><span>❤️</span><span>🤩</span><span class="text-[9px] font-bold">42</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comment 2: Nelma Chauque -->
+                    <div class="flex gap-2.5 text-xs">
+                        <div class="w-8 h-8 rounded-full bg-pink-100 text-pink-700 flex-shrink-0 flex items-center justify-center font-bold border border-pink-200">
+                            NC
+                        </div>
+                        <div class="flex-grow space-y-1">
+                            <div class="bg-neutral-100 rounded-2xl p-2.5">
+                                <span class="font-bold text-neutral-900 block mb-0.5 hover:underline cursor-pointer">Nelma Chauque</span>
+                                <p class="text-neutral-700">Isso é surreal 🤯 acho que esse será o meu ano kkkk</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-[11px] text-neutral-500 px-2">
+                                <button class="hover:underline font-semibold text-neutral-700">Curtir</button>
+                                <span>·</span>
+                                <button class="hover:underline">Responder</button>
+                                <span>·</span>
+                                <span class="text-neutral-400">12 min</span>
+                                <div class="ml-auto flex items-center gap-1 text-neutral-600 bg-white shadow-sm border border-neutral-100 rounded-full px-1.5 py-0.5">
+                                    <span>😆</span><span>❤️</span><span class="text-[9px] font-bold">31</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comment 3: João Mabunda -->
+                    <div class="flex gap-2.5 text-xs">
+                        <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex-shrink-0 flex items-center justify-center font-bold border border-blue-200">
+                            JM
+                        </div>
+                        <div class="flex-grow space-y-1">
+                            <div class="bg-neutral-100 rounded-2xl p-2.5">
+                                <span class="font-bold text-neutral-900 block mb-0.5 hover:underline cursor-pointer">João Mabunda</span>
+                                <p class="text-neutral-700">Gostaria de agradecer por essa oportunidade, principalmente nós que fomos afetados pelas cheias em Xai-Xai. Tem ajudado muito, obrigado.</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-[11px] text-neutral-500 px-2">
+                                <button class="hover:underline font-semibold text-neutral-700">Curtir</button>
+                                <span>·</span>
+                                <button class="hover:underline">Responder</button>
+                                <span>·</span>
+                                <span class="text-neutral-400">19 min</span>
+                                <div class="ml-auto flex items-center gap-1 text-neutral-600 bg-white shadow-sm border border-neutral-100 rounded-full px-1.5 py-0.5">
+                                    <span>❤️</span><span>👍</span><span class="text-[9px] font-bold">56</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comment 4: Rosa Macuácua -->
+                    <div class="flex gap-2.5 text-xs">
+                        <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-700 flex-shrink-0 flex items-center justify-center font-bold border border-purple-200">
+                            RM
+                        </div>
+                        <div class="flex-grow space-y-1">
+                            <div class="bg-neutral-100 rounded-2xl p-2.5">
+                                <span class="font-bold text-neutral-900 block mb-0.5 hover:underline cursor-pointer">Rosa Macuácua</span>
+                                <p class="text-neutral-700">Usei por dois dias e fiz um total de 17 mil meticais. Vou conseguir comprar os materiais escolares dos meus filhos 🙌</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-[11px] text-neutral-500 px-2">
+                                <button class="hover:underline font-semibold text-neutral-700">Curtir</button>
+                                <span>·</span>
+                                <button class="hover:underline">Responder</button>
+                                <span>·</span>
+                                <span class="text-neutral-400">32 min</span>
+                                <div class="ml-auto flex items-center gap-1 text-neutral-600 bg-white shadow-sm border border-neutral-100 rounded-full px-1.5 py-0.5">
+                                    <span>❤️</span><span>🤩</span><span class="text-[9px] font-bold">63</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comment 5: Américo Nhantumbo -->
+                    <div class="flex gap-2.5 text-xs">
+                        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex-shrink-0 flex items-center justify-center font-bold border border-emerald-200">
+                            AN
+                        </div>
+                        <div class="flex-grow space-y-1">
+                            <div class="bg-neutral-100 rounded-2xl p-2.5">
+                                <span class="font-bold text-neutral-900 block mb-0.5 hover:underline cursor-pointer">Américo Nhantumbo</span>
+                                <p class="text-neutral-700">No início duvidei, mas está mesmo a funcionar. Recomendo testar.</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-[11px] text-neutral-500 px-2">
+                                <button class="hover:underline font-semibold text-neutral-700">Curtir</button>
+                                <span>·</span>
+                                <button class="hover:underline">Responder</button>
+                                <span>·</span>
+                                <span class="text-neutral-400">45 min</span>
+                                <div class="ml-auto flex items-center gap-1 text-neutral-600 bg-white shadow-sm border border-neutral-100 rounded-full px-1.5 py-0.5">
+                                    <span>👍</span><span class="text-[9px] font-bold">22</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comment 6: Lucinda Bila -->
+                    <div class="flex gap-2.5 text-xs">
+                        <div class="w-8 h-8 rounded-full bg-orange-100 text-orange-700 flex-shrink-0 flex items-center justify-center font-bold border border-orange-200">
+                            LB
+                        </div>
+                        <div class="flex-grow space-y-1">
+                            <div class="bg-neutral-100 rounded-2xl p-2.5">
+                                <span class="font-bold text-neutral-900 block mb-0.5 hover:underline cursor-pointer">Lucinda Bila</span>
+                                <p class="text-neutral-700">Já comecei hoje e estou animada. Vamos ver até onde dá 💪</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-[11px] text-neutral-500 px-2">
+                                <button class="hover:underline font-semibold text-neutral-700">Curtir</button>
+                                <span>·</span>
+                                <button class="hover:underline">Responder</button>
+                                <span>·</span>
+                                <span class="text-neutral-400">1 h</span>
+                                <div class="ml-auto flex items-center gap-1 text-neutral-600 bg-white shadow-sm border border-neutral-100 rounded-full px-1.5 py-0.5">
+                                    <span>❤️</span><span class="text-[9px] font-bold">18</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Add comment box -->
+                <div class="border-t border-neutral-100 pt-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full bg-neutral-300 text-neutral-600 flex-shrink-0 flex items-center justify-center text-xs font-bold border border-neutral-400">
+                            VC
+                        </div>
+                        <form onsubmit="addUserComment(event)" class="flex-grow flex gap-2">
+                            <input type="text" id="new-comment-input" placeholder="Escreva um comentário..." class="w-full bg-neutral-100 text-xs border border-neutral-200 rounded-full py-2 px-3 focus:outline-none focus:ring-1 focus:ring-[#1877F2] transition duration-150">
+                            <button type="submit" class="bg-[#1877F2] hover:bg-[#166FE5] text-white px-3 py-1.5 rounded-full text-xs font-bold transition duration-150">
+                                Enviar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Custom Dialog / Modal Alerts instead of default alert() -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl animate-float space-y-4">
+            <div id="modal-icon" class="text-5xl">⚠️</div>
+            <h3 id="modal-title" class="text-lg font-bold text-neutral-900">Aviso</h3>
+            <p id="modal-message" class="text-xs text-neutral-500 leading-relaxed"></p>
+            <button onclick="closeModal()" class="w-full bg-[#FF0000] hover:bg-red-700 text-white font-bold py-3 px-5 rounded-xl transition duration-150 active:scale-95 text-sm">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- Sticky Bottom Guarantee & Security banner -->
+    <footer class="bg-white border-t border-neutral-100 py-3 text-center text-[11px] text-neutral-400 mt-6">
+        <div class="max-w-md mx-auto flex items-center justify-center gap-4">
+            <span class="flex items-center gap-1">🔒 Conexão Segura SSL</span>
+            <span>•</span>
+            <span>© 2026 YouTube Inc.</span>
+        </div>
+    </footer>
+
+    <!-- Core App Logic Script -->
+    <script>
+        // App State
+        let currentStep = 1;
+        let currentEvalIndex = 0;
+        let currentBalance = 33.91;
+        let isVideoPlaying = false;
+        let videoProgressInterval;
+
+        // Configuration of the 4 Evaluation Steps
+        const evaluations = [
+            {
+                title: "Pasé 7 días en solitario",
+                stats: "188 millones de visitas · hace 10 meses",
+                duration: "20:16",
+                image: "https://i.postimg.cc/NKw8TYtM/01.jpg", 
+                question: "Qual é a sua reação quando você vê a capa deste vídeo?",
+                optionsType: "emojis" // angry, frown, annoyed
+            },
+            {
+                title: "Probé comida de todos los países en los que jugué",
+                stats: "6,7 millones de visitas · hace 1 mes",
+                duration: "1:03",
+                image: "https://i.postimg.cc/zy1wW5Ny/02.jpg", 
+                question: "A capa deste vídeo faz você querer ver o vídeo?",
+                optionsType: "emojis"
+            },
+            {
+                title: "¡JUGAMOS EL JUEGO DE CALAMAR EN LA VIDA REAL!",
+                stats: "31 millones de visitas · hace 3 años",
+                duration: "17:25",
+                image: "https://i.postimg.cc/87VdWDGj/03.jpg", 
+                question: "Qual é a sua reação quando você vê a capa deste vídeo?",
+                optionsType: "emojis"
+            },
+            {
+                title: "La ESCENA FINAL de La CASA de PAPEL PARTE 3 | Netflix España",
+                stats: "4,7 millones de visitas · hace 4 años",
+                duration: "4:09",
+                image: "https://i.postimg.cc/F7Sg7zMd/04.jpg", 
+                question: "Qual é a sua reação quando você vê a capa deste vídeo?",
+                optionsType: "yesno" // Sim / Não
+            }
+        ];
+
+        // Init App On Load
+        window.onload = function() {
+            updateBalanceUI();
+            startOnlineCounter();
+        }
+
+        // Simulates Online Users fluctuate
+        function startOnlineCounter() {
+            const counterEl = document.getElementById('online-counter');
+            let base = 1861;
+            setInterval(() => {
+                let change = Math.floor(Math.random() * 11) - 5; // -5 to +5
+                base += change;
+                counterEl.innerText = base.toLocaleString();
+            }, 3000);
+        }
+
+        // Modal triggers
+        function showModal(title, msg, icon = "⚠️") {
+            document.getElementById('modal-icon').innerText = icon;
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = msg;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function showUnderageError() {
+            const warningBox = document.getElementById('underage-warning');
+            warningBox.classList.remove('hidden');
+            showModal("Acesso Restrito", "Desculpe, este programa é exclusivo para maiores de 18 anos devido às diretrizes regulamentares de recompensas financeiras.", "🔞");
+        }
+
+        // Global Navigation Controls
+        function goToStep(stepNum) {
+            // Hide all steps
+            document.querySelectorAll('.step-container').forEach(el => el.classList.add('hidden'));
+            
+            let targetId = '';
+            
+            if (stepNum === 3) {
+                // Initializing the Evaluations Wizard
+                currentEvalIndex = 0;
+                setupEvaluationLayout();
+                targetId = 'eval-step';
+            } else if (stepNum === 'final') {
+                targetId = 'final-step';
+            } else {
+                targetId = `step-${stepNum}`;
+            }
+
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+                targetElement.classList.remove('hidden');
+            }
+            
+            currentStep = stepNum;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Builds dynamic contents for each thumb evaluation step
+        function setupEvaluationLayout() {
+            const evalData = evaluations[currentEvalIndex];
+            
+            // Set basic details
+            document.getElementById('video-title').innerText = evalData.title;
+            document.getElementById('video-stats').innerText = evalData.stats;
+            document.getElementById('video-duration').innerText = evalData.duration;
+            document.getElementById('video-thumbnail-bg').style.backgroundImage = `url('${evalData.image}')`;
+            document.getElementById('evaluation-question').innerText = evalData.question;
+
+            // Configure options
+            if (evalData.optionsType === 'emojis') {
+                document.getElementById('reaction-options-emojis').classList.remove('hidden');
+                document.getElementById('reaction-options-yesno').classList.add('hidden');
+            } else {
+                document.getElementById('reaction-options-emojis').classList.add('hidden');
+                document.getElementById('reaction-options-yesno').classList.remove('hidden');
+            }
+
+            // Update Progression indicators
+            const totalEvals = evaluations.length;
+            document.getElementById('progress-text').innerText = `${currentEvalIndex + 1} de ${totalEvals}`;
+            const percentage = ((currentEvalIndex + 1) / totalEvals) * 100;
+            document.getElementById('progress-bar-fill').style.width = `${percentage}%`;
+        }
+
+        // Play money sound effect using Tone.js
+        async function playMoneySound() {
+            await Tone.start();
+            const synth = new Tone.Synth({
+                oscillator: { type: "sine" },
+                envelope: { attack: 0.01, decay: 0.2, sustain: 0, release: 0.5 }
+            }).toDestination();
+            
+            // "Cha-ching" melody simulation
+            const now = Tone.now();
+            synth.triggerAttackRelease("E5", "8n", now);
+            synth.triggerAttackRelease("G5", "8n", now + 0.1);
+            synth.triggerAttackRelease("C6", "4n", now + 0.2);
+        }
+
+        // Handles user selecting reaction
+        function submitEvaluation(reactionSelected) {
+            // Trigger sound
+            playMoneySound();
+
+            // Show successful popup and reward sound mock
+            const rewardBanner = document.getElementById('reward-banner');
+            rewardBanner.classList.remove('hidden');
+            
+            // Increment logic
+            currentBalance += 45.00;
+            updateBalanceUI();
+
+            // Disable buttons temporarily to prevent double click
+            document.querySelectorAll('#reaction-options-emojis button, #reaction-options-yesno button').forEach(b => b.disabled = true);
+
+            setTimeout(() => {
+                rewardBanner.classList.add('hidden');
+                // Re-enable
+                document.querySelectorAll('#reaction-options-emojis button, #reaction-options-yesno button').forEach(b => b.disabled = false);
+                
+                // Progress layout
+                if (currentEvalIndex < evaluations.length - 1) {
+                    currentEvalIndex++;
+                    setupEvaluationLayout();
+                } else {
+                    // Reached the final evaluation step
+                    goToStep(8);
+                }
+            }, 1800);
+        }
+
+        function updateBalanceUI() {
+            const balanceStr = `$ ${currentBalance.toFixed(2)}`;
+            document.getElementById('global-balance').innerText = balanceStr;
+            
+            // Glow animation on update
+            const badge = document.getElementById('balance-badge');
+            badge.classList.add('bg-emerald-100', 'border-emerald-400', 'scale-110');
+            setTimeout(() => {
+                badge.classList.remove('bg-emerald-100', 'border-emerald-400', 'scale-110');
+            }, 600);
+        }
+
+        // Go to VSL & Comments page
+        function goToFinalStep() {
+            goToStep('final');
+        }
+
+        // Custom video player simulator triggers - No longer needed for VSL as it uses Vturb
+        function startSimulatedVideo() {
+            // Vturb handles its own playback
+        }
+
+        // Handle CTA Action
+        function simulateWithdrawal() {
+            showModal("Preparando Liberação", "Estamos processando as suas avaliações realizadas e conectando à sua conta segura. Aguarde um instante...", "⚡");
+        }
+
+        // Simulated Post comment functionality
+        function addUserComment(event) {
+            event.preventDefault();
+            const input = document.getElementById('new-comment-input');
+            const commentText = input.value.trim();
+            if (!commentText) return;
+
+            const container = document.getElementById('comments-container');
+            
+            // Create comment structure
+            const newComment = document.createElement('div');
+            newComment.className = "flex gap-2.5 text-xs animate-float";
+            newComment.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex-shrink-0 flex items-center justify-center font-bold border border-indigo-200">
+                    U
+                </div>
+                <div class="flex-grow space-y-1">
+                    <div class="bg-neutral-100 rounded-2xl p-2.5">
+                        <span class="font-bold text-neutral-900 block mb-0.5 hover:underline cursor-pointer">Você</span>
+                        <p class="text-neutral-700">${commentText}</p>
+                    </div>
+                    <div class="flex items-center gap-3 text-[11px] text-neutral-500 px-2">
+                        <button class="hover:underline font-semibold text-neutral-700">Curtir</button>
+                        <span>·</span>
+                        <button class="hover:underline">Responder</button>
+                        <span>·</span>
+                        <span class="text-neutral-400">Agora mesmo</span>
+                    </div>
+                </div>
+            `;
+
+            container.insertBefore(newComment, container.firstChild);
+            input.value = "";
+            
+            // Scroll down a bit to see the comment
+            container.scrollTop = 0;
+        }
+    </script>
+</body>
+</html>
